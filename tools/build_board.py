@@ -79,7 +79,7 @@ def main():
                 if sid is None:
                     missing.append(f'{p["id"]}: {b["label"]} (searched "{term}")'); continue
                 f = os.path.join(SYMDIR, f"{sid}.png")
-                custom = os.path.join(TOOLS, "custom-symbols", f"{sid}.png")   # our own drawings (SVG source beside them)
+                custom = os.path.join(TOOLS, "custom-symbols", f"{sid}.png")   # custom pictures, not from ARASAAC
                 if os.path.exists(custom):
                     shutil.copyfile(custom, f)
                 elif not os.path.exists(f):

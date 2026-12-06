@@ -1,7 +1,7 @@
 # Talker starting vocabulary.
 # Page header:  @id | Title | grid or list | columns | default colour kind
 # Items:        label[=spoken text][~symbol search][>page][!kind]
-#               ~#123 picks ARASAAC symbol 123; ~#900001 and up are drawn by us, in tools/custom-symbols/.   separated by ";"
+#               ~#123 picks ARASAAC symbol 123; ~#900001 and up are custom pictures, in tools/custom-symbols/.   separated by ";"
 #               "_" is an empty (reserved) slot on a grid page.
 # Kinds: p people, v action, d describe, s small/social, n no/stop, f folder,
 #        q question, t thing, c chat phrase, l place
