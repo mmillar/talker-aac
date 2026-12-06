@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <!-- "more" in sign language: both hands bunched, fingertips tapping together -->
+  <g id="hand" stroke="#000" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="-10" y="138" width="62" height="80" rx="6" fill="#3d7fd1"/>
+    <path d="M52 142 C70 126 96 112 118 122 C132 129 142 146 146 162 C140 170 128 182 112 196 C92 210 70 214 52 212 Z" fill="#f6c9a2"/>
+    <path d="M88 124 C112 128 132 146 144 160" fill="none" stroke-width="5"/>
+    <path d="M78 146 C104 148 128 156 144 163" fill="none" stroke-width="5"/>
+    <path d="M70 196 C96 190 122 178 143 166" fill="none" stroke-width="5"/>
+  </g>
+  <use href="#hand" transform="translate(300 0) scale(-1 1)"/>
+  <g stroke="#000" stroke-width="7" stroke-linecap="round">
+    <line x1="150" y1="96" x2="150" y2="122"/>
+    <line x1="120" y1="104" x2="132" y2="126"/>
+    <line x1="180" y1="104" x2="168" y2="126"/>
+    <line x1="150" y1="204" x2="150" y2="230"/>
+    <line x1="120" y1="222" x2="132" y2="200"/>
+    <line x1="180" y1="222" x2="168" y2="200"/>
+  </g>
+</svg>

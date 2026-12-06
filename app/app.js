@@ -65,6 +65,15 @@ const picHTML = (b, cls = '') => {
   const u = picURL(b);
   return u ? `<img src="${u}" alt="" class="${cls}${b.photo ? ' photo' : ''}">` : `<i class="ph ${cls}">${esc((b.label || '?').trim().charAt(0).toUpperCase())}</i>`;
 };
+/* ---------- one-time changes to a saved board, applied only to buttons nobody has edited ---------- */
+function upgrade(b) {
+  b.fixes = b.fixes || [];
+  if (!b.fixes.includes('again-to-more')) {
+    const c = b.pages.core && b.pages.core.cells.find(x => x && x.label === 'again' && x.sym === 37163 && !x.photo && !x.speak);
+    if (c) { c.label = 'more'; c.sym = 900001; }
+    b.fixes.push('again-to-more'); saveBoard();
+  }
+}
 let saveTimer = null;
 function saveBoard() {
   clearTimeout(saveTimer);
@@ -86,7 +95,7 @@ const pickVoice = () => voices.find(v => v.voiceURI === S.voice)
 function say(text, onWord, onEnd) {
   if (!('speechSynthesis' in window)) { onEnd && onEnd(); return; }
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(/^\s*i\s*$/i.test(text) ? 'eye' : text);   // a lone "I" is otherwise read as the letter
   const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
   u.rate = S.rate;
   if (onWord) u.onboundary = e => { if (e.name === 'word' || e.name === undefined) onWord(e.charIndex); };
@@ -270,6 +279,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
   try { const s = await DB.get('kv', 'board'); if (s) board = JSON.parse(s); } catch (e) {}
   if (!board) board = ls.get('talker.board', null);
   if (!board || board.version !== 2) board = normalise(window.STARTER_BOARD);
+  upgrade(board);
   current = board.home;
   await T.loadMedia();
   drawStrip(); render();

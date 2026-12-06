@@ -1,13 +1,14 @@
 # Talker starting vocabulary.
 # Page header:  @id | Title | grid or list | columns | default colour kind
-# Items:        label[=spoken text][~symbol search][>page][!kind]   separated by ";"
+# Items:        label[=spoken text][~symbol search][>page][!kind]
+#               ~#123 picks ARASAAC symbol 123; ~#900001 and up are drawn by us, in tools/custom-symbols/.   separated by ";"
 #               "_" is an empty (reserved) slot on a grid page.
 # Kinds: p people, v action, d describe, s small/social, n no/stop, f folder,
 #        q question, t thing, c chat phrase, l place
 
 @core | Core Words | grid | 9 | v
 I!p ; you!p ; want ; go>places ; like ; play>toys ; more!s ; not~#31664!n ; all done~#28429!s
-it!p ; that!p ; eat>food ; drink>drinks ; help ; stop~#7195!n ; again!s ; yes!s ; no!n
+it!p ; that!p ; eat>food ; drink>drinks ; help ; stop~#7195!n ; more~#900001!s ; yes!s ; no!n
 Mom!p ; Dad~#2497!p ; open ; look ; watch>shows ; get ; make ; in!l ; on~#7814!l
 my turn~#12264!s ; your turn~#12281!s ; read~#28643>books ; sing>songs ; come ; put ; feel>feelings ; and~#3220!s ; more actions~#32067>actions!f
 big!d ; little!d ; hot!d ; cold!d ; yummy~delicious!d ; yucky~disgusting!d ; fast!d ; slow!d ; describe~#7075>describe!f

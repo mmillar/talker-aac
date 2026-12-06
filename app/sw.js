@@ -1,7 +1,7 @@
 /* Offline support: every app file is kept on the iPad. The app opens from that copy instantly,
    even with no internet, and quietly fetches updates in the background for the next launch.
    Bump VERSION whenever the file list changes. */
-const VERSION = 'talker-v4';
+const VERSION = 'talker-v5';
 const FILES = ['./', './app.js', './admin.js', './search.js', './board.js', './symbols.js', './manifest.webmanifest',
   './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
