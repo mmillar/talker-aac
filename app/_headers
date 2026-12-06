@@ -1,0 +1,17 @@
+# Cloudflare headers (Pages and Workers static assets both read this file).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Permissions-Policy: geolocation=(), camera=(self), microphone=(self)
+
+# Always check for a new version of these, so updates reach the iPad on its next launch.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache

@@ -1,8 +1,8 @@
 /* Offline support: every app file is kept on the iPad. The app opens from that copy instantly,
    even with no internet, and quietly fetches updates in the background for the next launch.
    Bump VERSION whenever the file list changes. */
-const VERSION = 'talker-v3';
-const FILES = ['./', './index.html', './app.js', './admin.js', './search.js', './board.js', './symbols.js', './manifest.webmanifest',
+const VERSION = 'talker-v4';
+const FILES = ['./', './app.js', './admin.js', './search.js', './board.js', './symbols.js', './manifest.webmanifest',
   './fonts/atkinson-hyperlegible-latin-400-normal.woff2', './fonts/atkinson-hyperlegible-latin-700-normal.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -17,7 +17,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(caches.open(VERSION).then(async cache => {
     const hit = await cache.match(e.request, {ignoreSearch: true});
-    const fresh = fetch(e.request).then(r => { if (r.ok) cache.put(e.request, r.clone()); return r; }).catch(() => null);
-    return hit || (await fresh) || cache.match('./index.html');
+    // Only keep genuine app files: never a login page or error that a company sign-in (e.g. Cloudflare Access) might return.
+    const fresh = fetch(e.request).then(r => { if (r.ok && !r.redirected && r.type === 'basic') cache.put(e.request, r.clone()); return r; }).catch(() => null);
+    return hit || (await fresh) || (e.request.mode === 'navigate' && await cache.match('./')) || Response.error();
   }));
 });

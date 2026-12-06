@@ -2,7 +2,7 @@
   "name": "Talker",
   "short_name": "Talker",
   "description": "Picture talker: tap pictures to build sentences and speak them.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

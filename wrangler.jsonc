@@ -1,0 +1,11 @@
+// Cloudflare Workers deployment: serves the app/ folder as static files (no server code).
+// Deploy with `npx wrangler deploy`, or connect this repository in the Cloudflare dashboard
+// (Workers & Pages -> Create -> Import a repository) and leave the build command empty.
+{
+  "name": "talker-aac",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./app",
+    "not_found_handling": "single-page-application"
+  }
+}
