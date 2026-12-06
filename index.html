@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Talker">
+<title>Talker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE: calm, sturdy, made for a small child's hands; nothing decorative competes with the words.
+   IDEA: a well-made communication board: coloured tiles on a dark tray.
+   PICTURE: the board itself fills the screen; the sentence strip sits on top like a label maker tape.
+   COLOUR and TYPE: dark tray, Fitzgerald-style word colours, teal navigation; Atkinson Hyperlegible.
+   LAYOUT: sentence bar on top, fixed navigation column on the left, word grid fills the rest. */
+:root{color-scheme:light dark;
+  --tray:light-dark(#2a2d34,#15171b);--ground:light-dark(#e6e3dc,#23262c);--ink:#1b1c1f;--paper:#fffdf8;
+  --nav:#1f6f78;--nav-on:#f2b134;--line:rgba(0,0,0,.18);
+  --p:#ffe27a;--v:#93dc8b;--d:#a3cdfb;--s:#ffc48a;--n:#ff9f9a;--f:#f6b3d6;--q:#cdb8ff;--t:#ffffff;--c:#bfece6;--l:#ead6bd}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--tray)}
+body{font:16px/1.2 "Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;color:var(--ink);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;position:fixed;inset:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--nav-on);outline-offset:2px}
+#app{position:absolute;inset:0;display:grid;gap:8px;grid-template-columns:118px minmax(0,1fr);grid-template-rows:96px minmax(0,1fr);
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+/* sentence bar */
+#bar{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:118px minmax(0,1fr) 96px 96px;gap:8px}
+.tool{border-radius:14px;background:#41454f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;position:relative;overflow:hidden}
+.tool svg{width:36px;height:36px}
+#speak{background:var(--nav-on);color:#1b1c1f}
+#strip{background:var(--paper);border-radius:14px;display:flex;align-items:center;gap:6px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;box-shadow:inset 0 2px 0 rgba(0,0,0,.08)}
+#strip::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;flex-direction:column;align-items:center;padding:2px 6px;border-radius:10px;transition:background .15s}
+.chip img{height:52px;width:52px;object-fit:contain}
+.chip b{font-size:17px;white-space:nowrap}
+.chip.now{background:var(--nav-on)}
+#strip .hint{color:#8a877f;font-size:18px}
+#clear .fill{position:absolute;inset:auto 0 0 0;height:0;background:rgba(255,159,154,.55);transition:height 0s}
+#clear.holding .fill{height:100%;transition:height .6s linear}
+/* navigation */
+#nav{grid-row:2;display:flex;flex-direction:column;gap:8px}
+.nk{flex:1;border-radius:14px;background:var(--nav);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;min-height:0}
+.nk svg{width:34px;height:34px}
+.nk.on{background:var(--nav-on);color:#1b1c1f}
+#gear{flex:0 0 34px;background:transparent;color:rgba(255,255,255,.28);border-radius:10px;position:relative}
+#gear svg{width:22px;height:22px}
+#gear.holding{color:var(--nav-on)}
+/* board */
+#main{grid-row:2;background:var(--ground);border-radius:16px;display:grid;grid-template-rows:30px minmax(0,1fr);padding:4px 8px 8px;overflow:hidden}
+#title{font-weight:700;font-size:15px;color:light-dark(#4a4a4a,#d8d6d0);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+#grid{display:grid;gap:7px;min-height:0}
+#grid.list{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;align-content:start;padding-bottom:12px}
+.key{position:relative;border-radius:12px;background:var(--t);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 3px 4px;
+  box-shadow:0 3px 0 var(--line);min-height:0;overflow:hidden;transition:transform .06s}
+.key img{flex:1;min-height:0;width:100%;object-fit:contain;pointer-events:none}
+.key span{font-weight:700;font-size:clamp(12px,1.5vw,17px);line-height:1.1;text-align:center;padding-top:3px;overflow-wrap:anywhere;pointer-events:none}
+.key.down{transform:translateY(2px);box-shadow:0 1px 0 var(--line);filter:brightness(.93)}
+.key .go{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:#2a2d34;color:#fff;display:grid;place-items:center}
+.key .go svg{width:13px;height:13px}
+.key.flash{animation:flash .5s 2}
+@keyframes flash{50%{box-shadow:0 0 0 5px var(--nav-on)}}
+.gap{border-radius:12px;border:2px dashed light-dark(rgba(0,0,0,.07),rgba(255,255,255,.06))}
+.k-p{background:var(--p)}.k-v{background:var(--v)}.k-d{background:var(--d)}.k-s{background:var(--s)}.k-n{background:var(--n)}
+.k-f{background:var(--f)}.k-q{background:var(--q)}.k-t{background:var(--t)}.k-c{background:var(--c)}.k-l{background:var(--l)}
+/* dialogs */
+.veil{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.veil.open{display:flex}
+.sheet{background:var(--paper);border-radius:20px;padding:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.sheet h2{margin:0 0 12px;font-size:24px}
+#forms .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#forms .key{height:150px}
+.set{display:grid;gap:14px;font-size:17px}
+.set label{display:grid;gap:6px;font-weight:700}
+.set select,.set input[type=range]{font:inherit;font-size:16px;min-height:44px;width:100%}
+.set .check{display:flex;align-items:center;gap:10px;font-weight:400}
+.set .check input{width:26px;height:26px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;background:var(--nav);color:#fff;font-weight:700}
+.btn.alt{background:#e3e0d8;color:var(--ink)}
+.small{font-size:13px;color:#6b6860;line-height:1.45}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1c1f;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+/* pictures that are photos or placeholders */
+.key img.photo,.chip img.photo{object-fit:cover;border-radius:8px}
+.ph{flex:1;min-height:0;width:100%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:clamp(26px,4vw,44px);color:rgba(0,0,0,.35)}
+.chip .ph{width:52px;height:52px;flex:none;font-size:26px}
+/* editing */
+#editbar[hidden]{display:none}
+#editbar{grid-column:1/-1;grid-row:1;z-index:5;background:#1b1c1f;border-radius:14px;display:flex;align-items:center;gap:8px;padding:8px;color:#fff;overflow-x:auto}
+#editbar .who{flex:1;display:grid;gap:2px;padding:0 8px;min-width:180px}
+#editbar .who b{font-size:20px;color:var(--nav-on)}
+#editbar .msg{font-size:14px;color:#cfcac0}
+.eb{flex:none;min-height:56px;padding:0 16px;border-radius:12px;background:#3a3e47;color:#fff;font-weight:700;font-size:16px}
+.eb.on{background:var(--nav-on);color:#1b1c1f}
+.eb.done{background:var(--nav)}
+.eb:disabled{opacity:.4}
+body.editing #main{outline:4px dashed var(--nav-on);outline-offset:-4px}
+body.editing .key{box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.key.hid{opacity:.45}
+.key .eye{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#1b1c1f;color:#fff;display:grid;place-items:center}
+.key .eye svg{width:14px;height:14px}
+.key.sel{outline:5px solid var(--nav-on);outline-offset:-2px}
+.gap.add{background:transparent;font-size:34px;font-weight:700;color:light-dark(rgba(0,0,0,.35),rgba(255,255,255,.35));min-height:80px}
+#grid.list .gap.add{border:2px dashed light-dark(rgba(0,0,0,.2),rgba(255,255,255,.2))}
+/* editor sheets */
+.sheet.wide{max-width:920px}
+.sheet h3{margin:14px 0 6px;font-size:18px}
+.in{font:inherit;font-size:17px;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid #cfcac0;background:#fff;color:var(--ink);width:100%;-webkit-user-select:text;user-select:text}
+textarea.in{min-height:80px}
+.in:focus{outline:none;border-color:var(--nav)}
+.lbl{font-weight:700}
+.opt{font-weight:400;color:#6b6860}
+.edrow{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.edpic .key{height:190px;margin-bottom:10px}
+.btns.col{flex-direction:column}.btns.col .btn{width:100%}
+.btn.file{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.danger{background:#b3261e;color:#fff}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.kd{min-height:44px;padding:0 14px;border-radius:999px;font-weight:700;border:3px solid transparent;background:#eee}
+.kd.on{border-color:#1b1c1f}
+.dots{display:flex;gap:16px;justify-content:center;margin:10px 0 16px}
+.dots i{width:22px;height:22px;border-radius:50%;border:3px solid #1b1c1f}
+.dots i.on{background:#1b1c1f}
+.pad{display:grid;grid-template-columns:repeat(3,88px);gap:10px;justify-content:center}
+.pk{height:72px;border-radius:14px;background:#ebe7de;font-size:28px;font-weight:700}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.search{display:flex;gap:8px;flex-wrap:wrap}.search .in{flex:1;min-width:200px}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:52vh;overflow-y:auto;margin-top:8px}
+.sy{background:#fff;border:2px solid #e3e0d8;border-radius:12px;padding:6px;display:grid;gap:4px;justify-items:center}
+.sy img{width:80px;height:80px;object-fit:contain}
+.sy span{font-size:12px;color:#55524b;text-align:center;overflow-wrap:anywhere}
+.menu{display:grid;gap:10px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-height:55vh;overflow-y:auto}
+.cols2 ol{margin:0;padding-left:22px;line-height:1.6}
+@media (max-width:760px){.edrow,.cols2{grid-template-columns:1fr}.edpic .key{height:140px}}
+@media (max-width:760px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:80px 58px minmax(0,1fr)}
+  #main{grid-row:3}
+  #bar{grid-template-columns:76px minmax(0,1fr) 64px 64px}
+  #nav{flex-direction:row}.nk{font-size:12px}.nk svg{width:24px;height:24px}
+  .tool{font-size:12px}.tool svg{width:28px;height:28px}.chip img{height:36px;width:36px}.chip b{font-size:14px}
+  #grid{gap:4px}.key{border-radius:8px;padding:3px 1px}.key .go{width:14px;height:14px;top:2px;right:2px}.key .go svg{width:9px;height:9px}
+}
+@media (prefers-reduced-motion:reduce){.key,.chip,#clear .fill{transition:none!important}.key.flash{animation:none;outline:4px solid var(--nav-on)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <button class="tool" id="speak" aria-label="Speak sentence"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Speak</button>
+    <div id="strip" role="button" aria-label="Sentence. Tap to say it again." tabindex="0"><span class="hint">Tap pictures to build a sentence</span></div>
+    <button class="tool" id="del" aria-label="Delete last word"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 4H8L1 12l7 8h14V4zm-4.6 11.6L16 17l-3-3-3 3-1.4-1.4 3-3-3-3L10 8l3 3 3-3 1.4 1.4-3 3 3 3.2z"/></svg>Delete</button>
+    <button class="tool" id="clear" aria-label="Clear sentence (hold)"><span class="fill"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>Clear</button>
+  </div>
+  <nav id="nav" aria-label="Sections">
+    <button class="nk" data-nav="back"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>Back</button>
+    <button class="nk" data-nav="core"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>Core</button>
+    <button class="nk" data-nav="chat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2z"/></svg>Chat</button>
+    <button class="nk" data-nav="people"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4zm8 0h-1a5 5 0 0 1 2 4v3h7v-3c0-2.7-5.3-4-8-4z"/></svg>People</button>
+    <button class="nk" data-nav="mystuff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2 7l10 5 10-5-10-5zm-10 7v8l10 5V14L2 9zm12 5v8l8-4V9l-8 5z"/></svg>My Stuff</button>
+    <button id="gear" aria-label="Grown-ups: hold for settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.9a7 7 0 0 0 1.7-1l2.5 1 2-3.5-2.2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+  </nav>
+  <main id="main">
+    <div id="title"></div>
+    <div id="grid" role="grid"></div>
+  </main>
+  <div id="editbar" hidden>
+    <div class="who"><b>Editing</b><span class="msg">Tap a button to change it, or + to add one</span></div>
+    <button class="eb" id="ebAdd">Add word</button>
+    <button class="eb" id="ebMove">Move</button>
+    <button class="eb" id="ebPage">This page</button>
+    <button class="eb" id="ebNew">New section</button>
+    <button class="eb" id="ebUndo" disabled>Undo</button>
+    <button class="eb" id="ebMore">More</button>
+    <button class="eb done" id="ebDone">Done</button>
+  </div>
+</div>
+<div class="veil" id="admA" data-sticky="1"><div class="sheet"></div></div>
+<div class="veil" id="admB" data-sticky="1"><div class="sheet"></div></div>
+
+<div class="veil" id="formsVeil"><div class="sheet" id="forms"><h2>Pick a word</h2><div class="row"></div>
+  <div class="btns"><button class="btn alt" data-close>Cancel</button></div></div></div>
+
+<div class="veil" id="setVeil"><div class="sheet">
+  <h2>Grown-up settings</h2>
+  <div class="set">
+    <label>Voice<select id="voice"></select></label>
+    <label>Speaking speed <input type="range" id="rate" min="0.5" max="1.3" step="0.05"></label>
+    <label class="check"><input type="checkbox" id="ret"> Go back to Core after a word is picked inside a folder</label>
+    <label class="check"><input type="checkbox" id="speakEach"> Say each word when its button is tapped</label>
+    <div class="btns"><button class="btn" id="test">Test voice</button><button class="btn alt" data-close>Done</button></div>
+    <p class="small">To add or change words, photos and sections: hold the small gear for 2 seconds, enter your PIN, and tap any button.<br>
+    Pictographic symbols: Sergio Palao, <b>ARASAAC</b> (arasaac.org), Government of Aragón, licensed CC BY-NC-SA 4.0. Used here for private, non-commercial use.</p>
+  </div></div></div>
+<div id="toast"></div>
+
+<script src="board.js"></script>
+<script src="symbols.js"></script>
+<script src="app.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

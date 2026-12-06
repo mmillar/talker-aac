@@ -1,0 +1,87 @@
+# Talker starting vocabulary.
+# Page header:  @id | Title | grid or list | columns | default colour kind
+# Items:        label[=spoken text][~symbol search][>page][!kind]   separated by ";"
+#               "_" is an empty (reserved) slot on a grid page.
+# Kinds: p people, v action, d describe, s small/social, n no/stop, f folder,
+#        q question, t thing, c chat phrase, l place
+
+@core | Core Words | grid | 9 | v
+I!p ; you!p ; want ; go>places ; like ; play>toys ; more!s ; not~#31664!n ; all done~#28429!s
+it!p ; that!p ; eat>food ; drink>drinks ; help ; stop~#7195!n ; again!s ; yes!s ; no!n
+Mom!p ; Dad~#2497!p ; open ; look ; watch>shows ; get ; make ; in!l ; on~#7814!l
+my turn~#12264!s ; your turn~#12281!s ; read~#28643>books ; sing>songs ; come ; put ; feel>feelings ; and~#3220!s ; more actions~#32067>actions!f
+big!d ; little!d ; hot!d ; cold!d ; yummy~delicious!d ; yucky~disgusting!d ; fast!d ; slow!d ; describe~#7075>describe!f
+feelings~emotions>feelings!f ; body>body!f ; potty~toilet!t ; hurt~pain!d ; what!q ; where!q ; who~#9853!q ; _ ; _
+
+@actions | More Actions | grid | 9 | v
+see ; sit ; stand ; walk ; run ; jump ; climb ; swim ; ride
+give ; take ; push ; pull ; throw ; catch ; kick ; hide ; find
+wash~#8617 ; brush~brush teeth ; cook ; clean ; build ; draw~#8088 ; cut~#6664 ; fix ; break
+hug ; kiss ; tickle ; dance ; listen ; wait ; sleep ; blow ; turn~turn on
+go up~climb up ; go down~go down ; come back~return ; finish ; try~#26144 ; want to~want ; know~#9034 ; think ; love
+
+@describe | Describe | grid | 9 | d
+good ; bad ; loud ; quiet ; wet ; dry ; clean ; dirty ; broken
+same ; different ; new ; old ; up!l ; down!l ; here!l ; there!l ; all
+red ; blue ; yellow ; green ; orange~#2888 ; purple ; pink ; black ; white
+brown ; soft ; hard~#4637 ; heavy ; empty ; full ; open~opened ; closed ; funny
+
+@feelings | Feelings | grid | 9 | d
+I feel!p ; happy ; sad ; mad~angry ; tired ; scared~afraid ; sick ; hungry ; thirsty
+silly ; bored ; proud ; excited ; frustrated~annoyed ; calm ; okay ; worried ; hot
+cold ; hurt~pain ; sleepy~sleep ; shy ; surprised ; lonely ; love ; _ ; _
+
+@body | Body | grid | 9 | t
+potty~toilet ; I need to go potty=I need to go potty~toilet!c ; wash hands~#8617 ; bath ; brush teeth ; tissue ; medicine ; band-aid~plaster ; diaper~nappy
+head ; eyes ; ears ; nose ; mouth ; teeth ; tummy~belly ; hand ; arm
+leg ; foot ; back ; finger ; knee ; hair ; it hurts~pain!d ; itchy~itch!d ; sick!d
+
+@chat | Chat | grid | 6 | c
+Hello ; Bye~goodbye ; How are you?~emotions ; please ; thank you ; sorry
+I need a break~rest ; I need space~alone ; I need the bathroom~toilet ; I want a hug~hug ; high five ; fist bump~fist
+chase me~chase ; my turn~#12264!s ; your turn~#12281!s ; wait!v ; I don't know~#7180 ; I love you~love
+Good morning ; Good night~night ; See you later alligator~alligator ; In a while crocodile~crocodile ; feelings~emotions>feelings!f ; about me~me>about!f
+
+@about | About Me | grid | 6 | c
+my name=My name is Kira~name ; How old are you?~age ; What's your name?~name!q ; When is your birthday?~birthday!q ; my birthday~birthday ; brothers and sisters~brother
+
+@people | People | grid | 6 | p
+Mom ; Dad~#2497 ; brother ; sister ; baby ; grandma~grandmother
+grandpa~grandfather ; teacher ; friend ; me ; you ; dog
+
+@mystuff | My Stuff | grid | 6 | f
+toys~toy>toys ; shows~television>shows ; books~book>books ; songs~song>songs ; food>food ; drinks~drink>drinks
+places~#24161>places ; people~family>people ; body>body ; feelings~emotions>feelings ; _ ; _
+
+@toys | Toys | list | 6 | t
+bubbles ; book ; Lego~#8508 ; playdoh~#39524 ; Magna-Tiles~#14544 ; pop-up pirate~pirate
+trains~train ; colouring~colour ; puzzle ; car ramp~toy car ; Mr Potato Head~potato ; play kitchen~kitchen
+Leena doll~doll ; Cindy doll~doll ; Elmo stuffie~teddy bear ; Stitch stuffie~teddy bear ; Daisy stuffie~teddy bear ; blocks~#4930
+dress up~costume ; dance ; iPad~tablet ; ball
+
+@food | Food | list | 6 | t
+pizza ; pasta ; chicken ; sandwich ; cheese ; yogurt
+cereal ; pancakes~pancake ; rice ; egg ; fries~chips ; crackers~#37883
+treat~sweets ; cookie~biscuit ; ice cream ; cake ; popcorn ; chips~crisps
+apple ; banana ; grapes ; strawberries~strawberry ; watermelon ; orange
+pear ; mango ; kiwi ; cherries~cherry ; peach ; pineapple
+carrots~carrot ; cucumber ; broccoli ; corn
+
+@drinks | Drinks | list | 6 | t
+water ; milk ; juice ; apple juice ; chocolate milk~chocolate milkshake ; smoothie~milkshake
+
+@books | Books | list | 6 | t
+Brown Bear~bear ; Polar Bear~polar bear ; Spot the Dinosaur~dinosaur ; Ten Little Fingers~fingers ; The Very Hungry Caterpillar~caterpillar
+
+@songs | Songs | list | 6 | t
+Wheels on the Bus~bus ; Old McDonald~farm ; Twinkle Twinkle~star ; Itsy Bitsy~spider ; Baby Shark~shark ; Five Little Ducks~duck
+Happy Birthday~birthday cake ; ABC~alphabet ; Head and Shoulders~shoulders ; If You're Happy~happy ; Row Your Boat~boat ; Pat-a-Cake~clap
+Five Little Monkeys~monkey ; Ants Go Marching~ant ; Open Shut Them~open ; Golden~music
+
+@shows | Shows | list | 6 | t
+Blippi~television ; Ms Rachel~television ; Elmo~television ; Sesame Street~television ; YouTube~video ; Netflix~television
+
+@places | Places | list | 6 | l
+home~house ; park~#4608 ; playground ; school ; car ; store~shop
+grandma's house~grandmother ; outside~garden ; bed ; bath ; pool~swimming pool ; beach
+library ; doctor
