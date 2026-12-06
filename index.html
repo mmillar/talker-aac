@@ -8,9 +8,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Talker">
 <title>Talker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<meta name="theme-color" content="#2a2d34">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <style>
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}
 /* VOICE: calm, sturdy, made for a small child's hands; nothing decorative competes with the words.
    IDEA: a well-made communication board: coloured tiles on a dark tray.
    PICTURE: the board itself fills the screen; the sentence strip sits on top like a label maker tape.
@@ -51,6 +55,17 @@ button:focus-visible{outline:4px solid var(--nav-on);outline-offset:2px}
 #gear{flex:0 0 34px;background:transparent;color:rgba(255,255,255,.28);border-radius:10px;position:relative}
 #gear svg{width:22px;height:22px}
 #gear.holding{color:var(--nav-on)}
+#find{flex:0 0 34px;background:transparent;color:rgba(255,255,255,.28);border-radius:10px}
+#find svg{width:22px;height:22px}
+#nav{gap:6px}
+.guide{animation:guide 1s ease-in-out infinite;z-index:2}
+@keyframes guide{0%,100%{box-shadow:inset 0 0 0 6px var(--nav-on)}50%{box-shadow:inset 0 0 0 14px rgba(242,177,52,.6)}}
+#fList{display:grid;gap:8px;max-height:56vh;overflow-y:auto;margin-top:10px}
+.fr{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:#fff;border:2px solid #e3e0d8;border-radius:14px;padding:8px}
+.fr .key{height:78px;pointer-events:none;box-shadow:none}
+.fr .ft{display:grid;gap:4px}.fr .ft b{font-size:19px}
+.fr .btn{display:inline-flex;align-items:center}
+.fmiss{background:#fff6e3;border-radius:14px;padding:12px 14px}.fmiss p{margin:0 0 8px}
 /* board */
 #main{grid-row:2;background:var(--ground);border-radius:16px;display:grid;grid-template-rows:30px minmax(0,1fr);padding:4px 8px 8px;overflow:hidden}
 #title{font-weight:700;font-size:15px;color:light-dark(#4a4a4a,#d8d6d0);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
@@ -148,7 +163,7 @@ textarea.in{min-height:80px}
   .tool{font-size:12px}.tool svg{width:28px;height:28px}.chip img{height:36px;width:36px}.chip b{font-size:14px}
   #grid{gap:4px}.key{border-radius:8px;padding:3px 1px}.key .go{width:14px;height:14px;top:2px;right:2px}.key .go svg{width:9px;height:9px}
 }
-@media (prefers-reduced-motion:reduce){.key,.chip,#clear .fill{transition:none!important}.key.flash{animation:none;outline:4px solid var(--nav-on)}}
+@media (prefers-reduced-motion:reduce){.guide{animation:none;box-shadow:inset 0 0 0 8px var(--nav-on)}.key,.chip,#clear .fill{transition:none!important}.key.flash{animation:none;outline:4px solid var(--nav-on)}}
 </style>
 </head>
 <body>
@@ -165,6 +180,7 @@ textarea.in{min-height:80px}
     <button class="nk" data-nav="chat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2z"/></svg>Chat</button>
     <button class="nk" data-nav="people"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4zm8 0h-1a5 5 0 0 1 2 4v3h7v-3c0-2.7-5.3-4-8-4z"/></svg>People</button>
     <button class="nk" data-nav="mystuff"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2 7l10 5 10-5-10-5zm-10 7v8l10 5V14L2 9zm12 5v8l8-4V9l-8 5z"/></svg>My Stuff</button>
+    <button id="find" aria-label="Find a word"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
     <button id="gear" aria-label="Grown-ups: hold for settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.9a7 7 0 0 0 1.7-1l2.5 1 2-3.5-2.2-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   </nav>
   <main id="main">
@@ -182,6 +198,11 @@ textarea.in{min-height:80px}
     <button class="eb done" id="ebDone">Done</button>
   </div>
 </div>
+<div class="veil" id="findVeil"><div class="sheet wide">
+  <h2>Find a word</h2>
+  <div class="search"><input class="in" id="fQ" placeholder="Type a word, e.g. pizza" autocomplete="off" autocapitalize="none"><button class="btn alt" data-close>Close</button></div>
+  <div id="fList" class="scrolly"></div>
+  <p class="small">“Show me” lights up each button to tap, one step at a time, starting from Core.</p></div></div>
 <div class="veil" id="admA" data-sticky="1"><div class="sheet"></div></div>
 <div class="veil" id="admB" data-sticky="1"><div class="sheet"></div></div>
 
@@ -195,6 +216,7 @@ textarea.in{min-height:80px}
     <label>Speaking speed <input type="range" id="rate" min="0.5" max="1.3" step="0.05"></label>
     <label class="check"><input type="checkbox" id="ret"> Go back to Core after a word is picked inside a folder</label>
     <label class="check"><input type="checkbox" id="speakEach"> Say each word when its button is tapped</label>
+    <label class="check"><input type="checkbox" id="autoGrammar"> Change word endings automatically (“I like play” → “I like playing”). Long-press any green action word to choose an ending yourself.</label>
     <div class="btns"><button class="btn" id="test">Test voice</button><button class="btn alt" data-close>Done</button></div>
     <p class="small">To add or change words, photos and sections: hold the small gear for 2 seconds, enter your PIN, and tap any button.<br>
     Pictographic symbols: Sergio Palao, <b>ARASAAC</b> (arasaac.org), Government of Aragón, licensed CC BY-NC-SA 4.0. Used here for private, non-commercial use.</p>
@@ -205,5 +227,6 @@ textarea.in{min-height:80px}
 <script src="symbols.js"></script>
 <script src="app.js"></script>
 <script src="admin.js"></script>
+<script src="search.js"></script>
 </body>
 </html>

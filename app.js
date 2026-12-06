@@ -34,7 +34,7 @@ const ls = {
 };
 
 /* ---------- settings ---------- */
-const S = Object.assign({rate: 0.9, voice: '', ret: true, speakEach: true}, ls.get('talker.settings', {}));
+const S = Object.assign({rate: 0.9, voice: '', ret: true, speakEach: true, autoGrammar: false}, ls.get('talker.settings', {}));
 const saveSettings = () => ls.set('talker.settings', S);
 
 /* ---------- board: normalise the starter board into editable pages of fixed cells ---------- */
@@ -149,7 +149,7 @@ function render() {
   const html = [];
   p.cells.forEach((b, i) => {
     if (b && (!b.hidden || ed)) {
-      html.push(`<button class="key k-${esc(b.kind)}${b.hidden ? ' hid' : ''}${ed && T.moving === b.id ? ' sel' : ''}" data-i="${i}" aria-label="${esc(b.label)}">${picHTML(b)}<span>${esc(b.label)}</span>${b.go ? `<i class="go">${ARROW}</i>` : ''}${b.hidden ? `<i class="eye">${EYE_OFF}</i>` : ''}</button>`);
+      html.push(`<button class="key k-${esc(b.kind)}${b.hidden ? ' hid' : ''}${ed && T.moving === b.id ? ' sel' : ''}" data-i="${i}" data-id="${esc(b.id)}" aria-label="${esc(b.label)}">${picHTML(b)}<span>${esc(b.label)}</span>${b.go ? `<i class="go">${ARROW}</i>` : ''}${b.hidden ? `<i class="eye">${EYE_OFF}</i>` : ''}</button>`);
     } else if (!list) {
       html.push(ed ? `<button class="gap add" data-i="${i}" aria-label="Add a button here">+</button>` : '<div class="gap" aria-hidden="true"></div>');
     }
@@ -164,8 +164,14 @@ function open(id) { if (!board.pages[id] || id === current) return; stack.push(c
 function home() { stack = []; current = board.home; render(); }
 function back() { current = stack.pop() || board.home; render(); }
 
+const AUTO_ING = ['like','likes','liked','love','loves','loved','am','is','are','was','were','be','enjoy','enjoys','keep','stop','stopped'];
 function choose(b, text) {
+  document.dispatchEvent(new CustomEvent('talker:choose', {detail: b.id}));
   if (b.kind === 'f' && b.go) { countUse(b); open(b.go); return; }
+  if (!text && S.autoGrammar && hasForms(b) && !b.speak) {          // optional: "I like play" becomes "I like playing"
+    const prev = sentence.length && sentence[sentence.length - 1].text.toLowerCase().split(' ').pop();
+    if (AUTO_ING.includes(prev)) text = forms(b.label)[3];
+  }
   text = text || b.speak || b.label;
   sentence.push({text, b}); drawStrip();
   countUse(b);
@@ -223,14 +229,16 @@ function holdButton(el, ms, done, tooShort) {
 holdButton($('#clear'), 600, () => { sentence = []; drawStrip(); 'speechSynthesis' in window && speechSynthesis.cancel(); }, () => toast('Hold to clear'));
 document.querySelectorAll('.nk').forEach(n => n.addEventListener('click', () => {
   const t = n.dataset.nav;
+  document.dispatchEvent(new CustomEvent('talker:nav', {detail: t}));
   if (t === 'back') back(); else if (t === 'core') home(); else if (current !== t) { stack = []; current = board.home; open(t); }
 }));
 $('#voice').addEventListener('change', e => { S.voice = e.target.value; saveSettings(); });
 $('#rate').addEventListener('input', e => { S.rate = +e.target.value; saveSettings(); });
 $('#ret').addEventListener('change', e => { S.ret = e.target.checked; saveSettings(); });
 $('#speakEach').addEventListener('change', e => { S.speakEach = e.target.checked; saveSettings(); });
+$('#autoGrammar').addEventListener('change', e => { S.autoGrammar = e.target.checked; saveSettings(); });
 $('#test').addEventListener('click', () => say('I want to play'));
-const openSettings = () => { loadVoices(); $('#rate').value = S.rate; $('#ret').checked = S.ret; $('#speakEach').checked = S.speakEach; $('#setVeil').classList.add('open'); };
+const openSettings = () => { loadVoices(); $('#rate').value = S.rate; $('#ret').checked = S.ret; $('#speakEach').checked = S.speakEach; $('#autoGrammar').checked = !!S.autoGrammar; $('#setVeil').classList.add('open'); };
 
 /* ---------- child-proofing ---------- */
 ['gesturestart', 'gesturechange', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
@@ -244,13 +252,19 @@ const T = window.Talker = {
   get board() { return board; }, set board(b) { board = b; },
   get current() { return current; }, set current(id) { current = id; },
   get usage() { return usage; },
-  DB, ls, media, esc, symURL, picHTML, render, open, home, back, saveBoard, normalise, toast, holdButton, closeAll, openSettings, say,
+  DB, ls, media, esc, symURL, picHTML, render, open, home, back, hasForms, saveBoard, normalise, toast, holdButton, closeAll, openSettings, say,
   starter: () => normalise(window.STARTER_BOARD),
   async loadMedia() {
     for (const k of Object.keys(media)) { URL.revokeObjectURL(media[k]); delete media[k]; }
     try { const keys = await DB.keys('media'); const vals = await DB.all('media'); keys.forEach((k, i) => { media[k] = URL.createObjectURL(vals[i]); }); } catch (e) {}
   },
 };
+
+/* ---------- offline + install: works once the app runs from its own web address ---------- */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});   // refused inside previews; fine
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // ask the iPad not to clear saved words and photos
 
 (async () => {
   try { const s = await DB.get('kv', 'board'); if (s) board = JSON.parse(s); } catch (e) {}

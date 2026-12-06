@@ -47,12 +47,13 @@ function setPin(then) {
     });
   });
 }
-function askPin() {
+function askPin(after) {
   const stored = T.ls.get(PIN_KEY, null);
-  if (!stored) { setPin(startEditing); return; }
+  const enter = () => { startEditing(); after && after(); };
+  if (!stored) { setPin(enter); return; }
   let tries = 0;
   const s = pinPad('Grown-ups only', 'Enter your PIN to edit words and sections.', async (code, sh) => {
-    if (await hash(code) === stored) { closeSheet('A'); startEditing(); return; }
+    if (await hash(code) === stored) { closeSheet('A'); enter(); return; }
     tries++; sh.querySelector('.small').textContent = tries >= 3 ? 'Wrong PIN. Wait a moment and try again.' : 'Wrong PIN, try again.';
     sh.classList.add('shake'); setTimeout(() => sh.classList.remove('shake'), 400);
     if (tries >= 3) { sh.querySelector('.pad').style.pointerEvents = 'none'; setTimeout(() => { sh.querySelector('.pad').style.pointerEvents = ''; tries = 0; }, 15000); }
@@ -61,10 +62,12 @@ function askPin() {
     const f = sheet('A', `<h2>Reset the PIN</h2><p class="small">This only resets the PIN. Words, photos and sections stay as they are. Type <b>reset pin</b> below to continue.</p>
       <input class="in" id="rp" autocomplete="off" autocapitalize="none"><div class="btns"><button class="btn" data-go>Reset</button><button class="btn alt" data-x>Cancel</button></div>`);
     f.querySelector('[data-x]').onclick = () => closeSheet('A');
-    f.querySelector('[data-go]').onclick = () => { if (f.querySelector('#rp').value.trim().toLowerCase() === 'reset pin') { T.ls.set(PIN_KEY, null); setPin(startEditing); } else T.toast('Type the words: reset pin'); };
+    f.querySelector('[data-go]').onclick = () => { if (f.querySelector('#rp').value.trim().toLowerCase() === 'reset pin') { T.ls.set(PIN_KEY, null); setPin(enter); } else T.toast('Type the words: reset pin'); };
   };
 }
-T.holdButton($('#gear'), 2000, askPin);
+T.holdButton($('#gear'), 2000, () => askPin());
+/* Search offers "Add it" for missing words: that always goes through the PIN. */
+T.requestAdd = label => { const go = () => editButton(T.current, null, true, label); T.editing ? go() : askPin(go); };
 
 /* ---------- edit mode ---------- */
 let history = [], moveMode = false, idle = null;
@@ -127,10 +130,10 @@ const pageOptions = (sel, none) => (none ? `<option value="">${esc(none)}</optio
   Object.values(T.board.pages).map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.title)}</option>`).join('');
 
 /* ---------- button editor ---------- */
-function editButton(pageId, i, isNew = false) {
+function editButton(pageId, i, isNew = false, prefill = '') {
   const page = T.board.pages[pageId];
   const orig = isNew ? null : page.cells[i];
-  const d = orig ? {...orig} : {label: '', kind: page.kind === 'f' ? 't' : page.kind};
+  const d = orig ? {...orig} : {label: prefill, kind: page.kind === 'f' ? 't' : page.kind};
   let target = pageId, confirmDel = false, kindTouched = !isNew;
   const s = sheet('A', `<h2>${isNew ? 'Add a button' : 'Change button'}</h2>
     <div class="edrow">
