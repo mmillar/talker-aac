@@ -68,10 +68,13 @@ const picHTML = (b, cls = '') => {
 /* ---------- one-time changes to a saved board, applied only to buttons nobody has edited ---------- */
 function upgrade(b) {
   b.fixes = b.fixes || [];
-  if (!b.fixes.includes('again-to-more')) {
-    const c = b.pages.core && b.pages.core.cells.find(x => x && x.label === 'again' && x.sym === 37163 && !x.photo && !x.speak);
-    if (c) { c.label = 'more'; c.sym = 900001; }
-    b.fixes.push('again-to-more'); saveBoard();
+  if (!b.fixes.includes('more-sign')) {
+    const cells = b.pages.core ? b.pages.core.cells : [];
+    const undo = b.fixes.includes('again-to-more') && cells.find(x => x && x.label === 'more' && x.sym === 900001 && !x.photo && !x.speak);
+    if (undo) { undo.label = 'again'; undo.sym = 37163; }          // an earlier update briefly turned "again" into "more"
+    const more = cells.find(x => x && x.label === 'more' && x.sym === 5508 && !x.photo);
+    if (more) more.sym = 900001;                                    // hand-sign picture for "more"
+    b.fixes.push('more-sign'); saveBoard();
   }
 }
 let saveTimer = null;
